@@ -37,7 +37,7 @@ export async function onRequestGet({ params, request, env }) {
     if (id.startsWith('e-')) {
       const E = await embedded(env, origin), s = id.slice(2);
       const x = E.base.find(v => slugOf(v.titulo) === s);
-      if (x) { n = x; key = 't:' + x.titulo; }
+      if (x) { n = x; key = 't:' + x.titulo; if (/^\/[\w\/.-]+\.(jpe?g|png|webp)$/.test(x.capa || '')) img = origin + x.capa; }
     } else if (id.startsWith('c-')) {
       const E = await embedded(env, origin), x = E.store[id.slice(2)];
       if (x) n = x;
