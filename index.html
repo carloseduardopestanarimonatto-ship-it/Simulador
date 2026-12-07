@@ -1031,6 +1031,8 @@ body.adm-out .adm-head{justify-content:center;text-align:center}
 .mk-sel-t b{display:block;font-size:28px;font-weight:900;text-transform:uppercase;line-height:1.1}
 .mk-sel-t span{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;color:var(--mut);font-size:13px;font-weight:700}
 .mk-sel-t i{font-style:normal;border:1px solid var(--c);color:var(--c);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+.comp-off .h-card[data-go] .more,.comp-off .art-acts [data-go],.comp-off .nt-go{display:none}
+.comp-off .h-card[data-go]{cursor:default}
 .cr-rap{display:flex;gap:8px;align-items:flex-start;margin:14px 0 4px;font-size:13.5px;color:#cfd6d1;line-height:1.35}.cr-rap input{margin-top:2px;accent-color:var(--neon)}.cr-sair{display:block;margin:10px auto 0}
 .pt-cr{position:absolute;right:10px;top:10px;width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
 .pt-in{display:inline-block;margin-top:8px;color:var(--neon);font-weight:700;font-size:13px;text-decoration:none}
@@ -3710,7 +3712,11 @@ window.NT_esc = { CLUBS, DATA, shirtSVG, drawShirt, PHOTOS, pface, saveBlob, toa
     upd(); setTimeout(upd, 400); if (document.fonts) document.fonts.ready.then(upd);
   })();
   const GAMES = ['sim', 'esc', 'duel', 'transf', 'escudo', 'bolao', 'penalti', 'memoria', 'jogador', 'frente', 'camisa', 'ordem', 'forca', 'carreira', 'tecnico'];
+  // aba Competições: fechada até a equipe reabrir pelo painel (Home > "Mostrar a aba Competições")
+  const COMP_OFF = () => (COMPS.home || {}).competicoes !== 'aberta';
   function go(a) {
+    const off = COMP_OFF(); document.body.classList.toggle('comp-off', off); { const nb = $('mainnav').querySelector('[data-sec="bra"]'); if (nb) nb.hidden = off; }
+    if (off && (CNAME[a] || a === 'bra')) a = 'home';
     if (CNAME[a]) { compSel = a; try { localStorage.setItem('notatico-comp', a); } catch (e) {} a = 'bra'; }
     if (!SUB[a]) a = 'home';
     const isG = GAMES.includes(a), isHub = a === 'games', sec = isG || isHub ? 'games' : a;
@@ -3743,8 +3749,8 @@ window.NT_esc = { CLUBS, DATA, shirtSVG, drawShirt, PHOTOS, pface, saveBlob, toa
     const o = e.target.closest('[data-nopen]'); if (o && !e.target.closest('[data-ig]') && !o.closest('#accBox')) { e.preventDefault(); openArticle(o.dataset.nopen); return; }
     const bk = e.target.closest('.art-back[data-sec]'); if (bk) { go(bk.dataset.sec); window.scrollTo({ top: 0 }); return; }
     const n = e.target.closest('.sec [data-fk]'); if (n) { S.openMatch(n.dataset.fk); return; }
-    const gb = e.target.closest('.sec [data-go="bra"]'); if (gb) { go('bra'); window.scrollTo({ top: 0 }); return; }
-    const g = e.target.closest('.sec [data-go]'); if (g) { go(g.dataset.go); window.scrollTo({ top: 0 }); return; }
+    const gb = e.target.closest('.sec [data-go="bra"]'); if (gb) { if (COMP_OFF()) return; go('bra'); window.scrollTo({ top: 0 }); return; }
+    const g = e.target.closest('.sec [data-go]'); if (g) { if (COMP_OFF() && (CNAME[g.dataset.go] || g.dataset.go === 'bra')) return; go(g.dataset.go); window.scrollTo({ top: 0 }); return; }
     const m = e.target.closest('.sec .more[data-sec], .sec .h-strip [data-sec], .sec .hp-live[data-sec], .sec .hj-g[data-sec], .sec .hd-c[data-sec]'); if (m) { go(m.dataset.sec); window.scrollTo({ top: 0 }); }
   });
   // ===== Games: Transferências — Movimentações 2027 =====
@@ -4331,13 +4337,14 @@ window.NT_esc = { CLUBS, DATA, shirtSVG, drawShirt, PHOTOS, pface, saveBlob, toa
   }
   function homeBody() {
     const row = k => `<div class="ed-sg"><b>Jogo ${k + 1}</b><div class="fl2">${fld('sA' + k, 'Time 1', 'select')}${fld('sB' + k, 'Time 2', 'select')}</div><div class="fl2">${fld('sD' + k, 'Dia (ex: Sáb, 14/11)')}${fld('sH' + k, 'Horário (ex: 7h15)')}</div><div class="fl2">${fld('sL' + k, 'Local')}${fld('sP' + k, 'Placar (depois do jogo, ex: 2 x 0)')}</div></div>`;
-    return `<h5 class="acc-h">Avisos da Home</h5>${fld('hAv', 'Aviso no topo da Home (deixe vazio para esconder)', 'textarea', 'rows="2"')}<div class="fl2">${fld('hCb', 'Texto embaixo da Copa do Brasil')}${fld('hLb', 'Texto embaixo da Libertadores')}</div>
+    return `<h5 class="acc-h">Abas do site</h5><label class="ck"><input type="checkbox" id="hCp"> Mostrar a aba Competições (tabelas, chaves e campeões)</label>
+      <h5 class="acc-h">Avisos da Home</h5>${fld('hAv', 'Aviso no topo da Home (deixe vazio para esconder)', 'textarea', 'rows="2"')}<div class="fl2">${fld('hCb', 'Texto embaixo da Copa do Brasil')}${fld('hLb', 'Texto embaixo da Libertadores')}</div>
       <h5 class="acc-h">Card da Seleção / jogo especial</h5><label class="ck"><input type="checkbox" id="sOn"> Mostrar o card na Home</label>${fld('sTi', 'Título (ex: Data Fifa de novembro)')}${fld('sSu', 'Subtítulo')}<div class="fl2">${fld('sAte', 'Mostrar até', 'input', 'type="date"')}${fld('sNo', 'Rodapé (ex: Último jogo: Brasil 4 x 0 Índia)')}</div>${[0, 1, 2].map(row).join('')}
       <button class="h-btn pri" id="hmGo">Salvar Home</button> <button class="lnk" id="hmUndo">Desfazer última alteração</button><p class="acc-st" id="aSt"></p>`;
   }
   function homeFill() {
     const H = HOME(), SL = COMPS.selecao || { jogos: [] };
-    $('hAv').value = H.aviso || ''; $('hCb').value = H.cbNota || ''; $('hLb').value = H.libNota || '';
+    $('hCp').checked = H.competicoes === 'aberta'; $('hAv').value = H.aviso || ''; $('hCb').value = H.cbNota || ''; $('hLb').value = H.libNota || '';
     $('sOn').checked = !!SL.titulo && (!SL.ate || new Date() <= new Date(SL.ate + 'T23:59:00-03:00'));
     $('sTi').value = SL.titulo || ''; $('sSu').value = SL.sub || ''; $('sAte').value = SL.ate || ''; $('sNo').value = SL.nota || '';
     [0, 1, 2].forEach(k => { const j = SL.jogos[k] || {}; $('sA' + k).innerHTML = $('sB' + k).innerHTML = teamOpts(); $('sA' + k).value = j.a || ''; $('sB' + k).value = j.b || ''; $('sD' + k).value = j.d || ''; $('sH' + k).value = j.h || ''; $('sL' + k).value = j.local || ''; $('sP' + k).value = j.placar || ''; });
@@ -4770,7 +4777,7 @@ window.NT_esc = { CLUBS, DATA, shirtSVG, drawShirt, PHOTOS, pface, saveBlob, toa
         t.disabled = true; await saveSite('brasileirao', D); return reloadSoon('Rodada salva!');
       }
       if (t.id === 'hmGo') {
-        const H = Object.assign(JSON.parse(JSON.stringify(HOME())), { aviso: $('hAv').value.trim().slice(0, 300), cbNota: $('hCb').value.trim().slice(0, 80), libNota: $('hLb').value.trim().slice(0, 80) });
+        const H = Object.assign(JSON.parse(JSON.stringify(HOME())), { aviso: $('hAv').value.trim().slice(0, 300), cbNota: $('hCb').value.trim().slice(0, 80), libNota: $('hLb').value.trim().slice(0, 80), competicoes: $('hCp').checked ? 'aberta' : 'fechada' });
         const jogos = [0, 1, 2].map(k => ({ a: $('sA' + k).value, b: $('sB' + k).value, d: $('sD' + k).value.trim(), h: $('sH' + k).value.trim(), local: $('sL' + k).value.trim(), placar: $('sP' + k).value.trim() })).filter(j => j.a && j.b);
         const on = $('sOn').checked, ate = $('sAte').value;
         if (on && !jogos.length) return st('Escolha os times de pelo menos um jogo, ou desmarque "Mostrar o card".', 1);
