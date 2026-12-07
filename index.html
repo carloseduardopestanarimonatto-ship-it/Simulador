@@ -1015,6 +1015,22 @@ body.adm-out .adm-head{justify-content:center;text-align:center}
 .tc-bf{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:top;background:#0f2a1a;flex:none}
 .tc-tf{width:24px;height:24px;border-radius:50%;object-fit:cover;object-position:top;background:#0f2a1a;vertical-align:middle;margin-right:6px}
 .sr-f{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:top;background:#0f2a1a}
+.mk-busca{position:relative;margin:4px 0 14px;max-width:620px}
+.mk-busca .nf-q{width:100%}
+.mk-sug{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 6px);background:#151615;border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,.55);max-height:380px;overflow:auto}
+.mk-sug button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--txt);padding:8px 10px;border-radius:10px;cursor:pointer;text-align:left;font:inherit}
+.mk-sug button:hover,.mk-sug button.first{background:rgba(61,255,128,.08)}
+.mk-sug button b{flex:1;font-weight:800}
+.mk-sug small{color:var(--mut);font-size:12px;font-weight:700}
+.mk-sug p{color:var(--mut);padding:10px;font-size:14px}
+.mk-sug .tm-chip{width:28px;height:28px}
+.mk-sel{display:flex;align-items:center;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.mk-sel .tm-chip.big,.mk-sel .tm-chip.big img{width:64px;height:64px}
+.mk-sel-t{flex:1;min-width:200px}
+.mk-sel-t small{display:block;color:var(--neon);font:800 11px var(--head);letter-spacing:1.2px;text-transform:uppercase}
+.mk-sel-t b{display:block;font-size:28px;font-weight:900;text-transform:uppercase;line-height:1.1}
+.mk-sel-t span{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;color:var(--mut);font-size:13px;font-weight:700}
+.mk-sel-t i{font-style:normal;border:1px solid var(--c);color:var(--c);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
 .cr-rap{display:flex;gap:8px;align-items:flex-start;margin:14px 0 4px;font-size:13.5px;color:#cfd6d1;line-height:1.35}.cr-rap input{margin-top:2px;accent-color:var(--neon)}.cr-sair{display:block;margin:10px auto 0}
 .pt-cr{position:absolute;right:10px;top:10px;width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
 .pt-in{display:inline-block;margin-top:8px;color:var(--neon);font-weight:700;font-size:13px;text-decoration:none}
@@ -2326,7 +2342,9 @@ window.NT_esc = { CLUBS, DATA, shirtSVG, drawShirt, PHOTOS, pface, saveBlob, toa
     const sg = nrm(n).replace(/[^a-z]/g, '').slice(0, 3).toUpperCase();
     return `<span class="tm-chip"><i style="background:${PAL[h % PAL.length]}">${sg}</i></span>`;
   }
-  function tinfo(id) { const t = COMPS.times[id]; return { nome: (S.TEAMS[id] && S.TEAMS[id].nome) || (t && t.nome) || id, img: CREST[id] || (t && t.kit ? kitImg(t.kit) : null), sig: t ? t.sig : String(id).slice(0, 3).toUpperCase(), cor: t ? t.cor : '#333' }; }
+  // nome do clube a partir do mapa de escudos ("Crystal Palace" -> crystal-palace) quando não está em times
+  let ESC_INV = null; const ESC_NOME = id => { if (!ESC_INV) { ESC_INV = {}; Object.entries(COMPS.escudos || {}).forEach(([n, k]) => { if (!ESC_INV[k] || n.length > ESC_INV[k].length) ESC_INV[k] = n; }); } return ESC_INV[id]; };
+  function tinfo(id) { const t = COMPS.times[id]; return { nome: (S.TEAMS[id] && S.TEAMS[id].nome) || (t && t.nome) || ESC_NOME(id) || String(id).split('-').map(w => w ? w[0].toUpperCase() + w.slice(1) : w).join(' '), img: CREST[id] || (t && t.kit ? kitImg(t.kit) : null), sig: t ? t.sig : String(id).slice(0, 3).toUpperCase(), cor: t ? t.cor : '#333' }; }
   function chip(id, cls) { const t = tinfo(id); return `<span class="tm-chip${cls ? ' ' + cls : ''}" title="${esc(t.nome)}">${t.img ? `<img src="${t.img}" alt="">` : `<i style="background:${t.cor}">${esc(t.sig)}</i>`}</span>`; }
   function newsVis(n) {
     const g = n.fk && (S.DATA.resultados || []).concat(S.DATA.jogos).find(j => `${j.r}-${j.c}-${j.f}` === n.fk);
@@ -2580,21 +2598,48 @@ window.NT_esc = { CLUBS, DATA, shirtSVG, drawShirt, PHOTOS, pface, saveBlob, toa
   let mkTime = '', mkTipo = '';
   const mkSort = L => L.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
   const mkItem = (i, club) => { const T = MK_T[i.tipo] || MK_T.rumor; return `<div class="mk-it"><span class="mk-tag" style="--c:${T[1]}">${T[0]}</span><div class="mk-bd">${club ? `<span class="mk-club">${chip(i.time)}${esc(tinfo(i.time).nome)}</span>` : ''}<b>${esc(i.nome)}</b>${i.pos ? `<small class="mk-pos">${esc(i.pos)}</small>` : ''}${i.outro ? `<p class="mk-o">${({ chegou: 'Veio do', saiu: 'Destino', renovou: 'Contrato' })[i.tipo] || 'Clube envolvido'}: ${esc(i.outro)}</p>` : ''}${i.obs ? `<p>${esc(i.obs)}</p>` : ''}<small class="mk-f">${esc([i.d, i.fonte ? 'Fonte: ' + i.fonte : ''].filter(Boolean).join(' · '))}</small></div></div>`; };
+  // busca por clube: qualquer time com escudo no site (Série A, Série B, gringos)
+  const MK_AL = { galo: 'atletico-mg', timao: 'corinthians', verdao: 'palmeiras', porco: 'palmeiras', peixe: 'santos', mengao: 'flamengo', fla: 'flamengo', flu: 'fluminense', fogao: 'botafogo', colorado: 'internacional', inter: 'internacional', tricolor: 'sao-paulo', spfc: 'sao-paulo', raposa: 'cruzeiro', imortal: 'gremio', vascao: 'vasco', furacao: 'athletico', cap: 'athletico', coxa: 'coritiba', real: 'real-madrid', barca: 'barcelona' };
+  const mkClubs = () => [...new Set(Object.keys(CREST).concat(Object.keys(COMPS.times || {}), MK().itens.map(i => i.time)))].filter(id => id && tinfo(id).nome);
+  function mkFind(q) {
+    q = nrm(q).trim(); if (q.length < 2) return [];
+    const n = id => MK().itens.filter(i => i.time === id).length, out = [], ali = MK_AL[q];
+    mkClubs().forEach(id => { const nm = nrm(tinfo(id).nome), sg = nrm(tinfo(id).sigla || ''); let sc = id === ali ? 0 : nm === q || sg === q ? 1 : nm.startsWith(q) ? 2 : nm.split(/[\s-]+/).some(w => w.startsWith(q)) ? 3 : nm.includes(q) || id.includes(q) ? 4 : 9; if (sc < 9) out.push({ id, sc, n: n(id) }); });
+    return out.sort((a, b) => a.sc - b.sc || b.n - a.n || tinfo(a.id).nome.localeCompare(tinfo(b.id).nome)).slice(0, 8);
+  }
+  function mkSug() {
+    const box = $('mkSug'), q = ($('mkQ') || {}).value || ''; if (!box) return;
+    const L = mkFind(q); box.hidden = !L.length && q.trim().length < 2;
+    box.innerHTML = L.length ? L.map((r, k) => `<button data-mkpick="${r.id}" class="${k ? '' : 'first'}">${chip(r.id)}<b>${esc(tinfo(r.id).nome)}</b><small>${r.n ? `${r.n} movimentaç${r.n === 1 ? 'ão' : 'ões'}` : 'sem movimentações ainda'}</small></button>`).join('') : `<p>Nenhum clube com esse nome.</p>`;
+  }
   function renderMercado() {
     const M = MK(), all = mkSort(M.itens);
     const times = [...new Set(all.map(i => i.time).filter(Boolean))].sort((a, b) => tinfo(a).nome.localeCompare(tinfo(b).nome));
-    if (mkTime && !times.includes(mkTime)) mkTime = '';
     const L = all.filter(i => (!mkTime || i.time === mkTime) && (!mkTipo || i.tipo === mkTipo));
     const cnt = k => all.filter(i => i.tipo === k && (!mkTime || i.time === mkTime)).length;
     const groups = []; L.forEach(i => { let g = groups.find(x => x.t === i.time); if (!g) groups.push(g = { t: i.time, L: [] }); g.L.push(i); });
-    const body = !all.length ? `<div class="soon"><div class="ic">🔁</div><h4>Janela fechada por enquanto</h4><p>As chegadas, saídas e negociações vão aparecer aqui assim que a equipe publicar.</p></div>`
+    const busca = `<div class="mk-busca"><label class="nf-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="mkQ" type="search" placeholder="Pesquise o seu time: Palmeiras, Flamengo, Real Madrid…" autocomplete="off"></label><div class="mk-sug" id="mkSug" hidden></div></div>`;
+    let head = '';
+    if (mkTime) {
+      const mine = all.filter(i => i.time === mkTime), c = k => mine.filter(i => i.tipo === k).length;
+      head = `<div class="h-card mk-sel">${chip(mkTime, 'big')}<div class="mk-sel-t"><small>Janela de transferências 2027</small><b>${esc(tinfo(mkTime).nome)}</b><span>${mine.length ? Object.keys(MK_T).filter(k => c(k)).map(k => `<i style="--c:${MK_T[k][1]}">${c(k)} ${MK_T[k][0].toLowerCase()}</i>`).join('') : 'Nenhuma movimentação publicada ainda'}</span></div><button class="lnk" data-mkc="">Ver todos os clubes ✕</button></div>`;
+    }
+    const body = mkTime && !all.some(i => i.time === mkTime) ? `<div class="soon"><div class="ic">🔁</div><h4>Nada do ${esc(tinfo(mkTime).nome)} por enquanto</h4><p>Quando o clube anunciar chegada, saída ou renovação, aparece aqui. A equipe do Nó Tático atualiza conforme a janela anda.</p></div>`
+      : !all.length ? `<div class="soon"><div class="ic">🔁</div><h4>Janela fechada por enquanto</h4><p>As chegadas, saídas e negociações vão aparecer aqui assim que a equipe publicar.</p></div>`
       : !L.length ? '<p class="sec-sub">Nada com esse filtro.</p>'
       : `<div class="mk-grid">${groups.map(g => `<div class="h-card mk-card"><h4 class="mk-h">${chip(g.t, 'big')}<b class="mk-hn">${esc(tinfo(g.t).nome)}</b><small>${g.L.length} movimentaç${g.L.length === 1 ? 'ão' : 'ões'}</small></h4>${g.L.map(i => mkItem(i)).join('')}</div>`).join('')}</div>`;
-    $('sec-mercado').innerHTML = `<h3 class="sec-title">Mercado da <span>Bola</span></h3><p class="sec-sub">${esc(M.nota || 'Quem chega, quem sai e quem está na mira dos clubes para 2027.')}</p>
+    $('sec-mercado').innerHTML = `<h3 class="sec-title">Mercado da <span>Bola</span></h3><p class="sec-sub">${esc(M.nota || 'Quem chega, quem sai e quem está na mira dos clubes para 2027.')}</p>${busca}${head}
       ${all.length ? `<div class="mk-tipos"><button data-mkt="" class="${mkTipo ? '' : 'on'}">Tudo <b>${all.filter(i => !mkTime || i.time === mkTime).length}</b></button>${Object.keys(MK_T).map(k => `<button data-mkt="${k}" class="${mkTipo === k ? 'on' : ''}" style="--c:${MK_T[k][1]}"><i></i>${MK_T[k][0]} <b>${cnt(k)}</b></button>`).join('')}</div>
-      <div class="mk-times"><button data-mkc="" class="${mkTime ? '' : 'on'}">Todos os clubes</button>${times.map(t => `<button data-mkc="${t}" class="${mkTime === t ? 'on' : ''}" title="${esc(tinfo(t).nome)}">${chip(t)}<span>${esc(tinfo(t).nome)}</span></button>`).join('')}</div>` : ''}${body}`;
+      ${mkTime ? '' : `<div class="mk-times"><button data-mkc="" class="on">Todos os clubes</button>${times.map(t => `<button data-mkc="${t}" title="${esc(tinfo(t).nome)}">${chip(t)}<span>${esc(tinfo(t).nome)}</span></button>`).join('')}</div>`}` : ''}${body}`;
   }
-  $('sec-mercado').addEventListener('click', e => { const t = e.target.closest('[data-mkt],[data-mkc]'); if (!t) return; if (t.dataset.mkt != null) mkTipo = t.dataset.mkt; else mkTime = t.dataset.mkc; renderMercado(); });
+  const mkPick = id => { mkTime = id; mkTipo = ''; renderMercado(); window.scrollTo({ top: $('sec-mercado').offsetTop - 10, behavior: 'smooth' }); };
+  $('sec-mercado').addEventListener('click', e => {
+    const pk = e.target.closest('[data-mkpick]'); if (pk) return mkPick(pk.dataset.mkpick);
+    const t = e.target.closest('[data-mkt],[data-mkc]'); if (!t) return; if (t.dataset.mkt != null) mkTipo = t.dataset.mkt; else { mkTime = t.dataset.mkc; mkTipo = ''; } renderMercado();
+  });
+  $('sec-mercado').addEventListener('input', e => { if (e.target.id === 'mkQ') mkSug(); });
+  $('sec-mercado').addEventListener('keydown', e => { if (e.target.id === 'mkQ' && e.key === 'Enter') { const f = mkFind(e.target.value)[0]; if (f) mkPick(f.id); } if (e.target.id === 'mkQ' && e.key === 'Escape') { $('mkSug').hidden = true; } });
+  document.addEventListener('click', e => { const b = $('mkSug'); if (b && !b.hidden && !e.target.closest('.mk-busca')) b.hidden = true; });
   // ===== Brasileirão 2027: os 20 times já definidos, tabela zerada até a CBF divulgar os jogos =====
   const B27 = ['athletico', 'atletico-mg', 'bahia', 'bragantino', 'corinthians', 'coritiba', 'cruzeiro', 'flamengo', 'fluminense', 'fortaleza', 'gremio', 'juventude', 'mirassol', 'novorizontino', 'palmeiras', 'santos', 'sao-paulo', 'vasco', 'vila-nova', 'vitoria'];
   let braSeason = '2026';
