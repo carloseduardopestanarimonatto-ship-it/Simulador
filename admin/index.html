@@ -250,6 +250,8 @@ header{gap:12px}
 #app-esc .slot{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;width:19%;z-index:2}
 #app-esc .slot .sh{width:62%;max-width:68px;aspect-ratio:1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));transition:transform .12s}
 #app-esc .slot:hover .sh{transform:scale(1.06)}
+#app-esc .slot .sh.ph{border-radius:50%;object-fit:cover;object-position:top;background:radial-gradient(circle at 50% 35%,#2c6e46,#0f2a1a);border:2px solid var(--neon);filter:drop-shadow(0 3px 6px rgba(0,0,0,.55))}
+#app-esc .msh.ph{border-radius:50%;object-fit:cover;object-position:top;background:radial-gradient(circle at 50% 35%,#2c6e46,#0f2a1a)}
 #app-esc .slot .nm{font-weight:800;font-size:clamp(9.5px,1.4vw,13px);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);background:rgba(0,0,0,.45);padding:1px 6px;border-radius:6px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #app-esc .slot .rl{font-family:var(--cond);font-weight:700;font-size:clamp(9px,1.2vw,11.5px);color:rgba(255,255,255,.8);letter-spacing:.4px}
 #app-esc .slot .emp{width:52%;max-width:56px;aspect-ratio:1;border-radius:50%;border:2px dashed rgba(255,255,255,.7);display:grid;place-items:center;font-size:clamp(18px,3vw,26px);font-weight:900;color:#fff;background:rgba(0,0,0,.18)}
@@ -1007,6 +1009,12 @@ body.adm-out .adm-head{justify-content:center;text-align:center}
 .hch-in small{color:#f2c94c;font:800 11px var(--head);letter-spacing:1.5px;text-transform:uppercase;margin-top:6px}
 .hch-in b{font-size:28px;font-weight:900;text-transform:uppercase;line-height:1}
 .hch-in span{color:#dfe5e1;font-size:13.5px;font-weight:600}.hch-in span small{display:block;letter-spacing:0;text-transform:none;color:var(--mut);font-weight:600;margin:2px 0 0}.hch-in span b{font-size:15px;display:inline}
+.jg-face{display:block;width:120px;height:120px;margin:0 auto 10px;border-radius:50%;overflow:hidden;border:3px solid var(--neon);background:radial-gradient(circle at 50% 35%,#2c6e46,#0f2a1a)}
+.jg-face img{width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scale(1.55);transform-origin:50% 8%}
+.tc-f.ph{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top;background:radial-gradient(circle at 50% 35%,#2c6e46,#0f2a1a);border:2px solid var(--neon)}
+.tc-bf{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:top;background:#0f2a1a;flex:none}
+.tc-tf{width:24px;height:24px;border-radius:50%;object-fit:cover;object-position:top;background:#0f2a1a;vertical-align:middle;margin-right:6px}
+.sr-f{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:top;background:#0f2a1a}
 .cr-rap{display:flex;gap:8px;align-items:flex-start;margin:14px 0 4px;font-size:13.5px;color:#cfd6d1;line-height:1.35}.cr-rap input{margin-top:2px;accent-color:var(--neon)}.cr-sair{display:block;margin:10px auto 0}
 .pt-cr{position:absolute;right:10px;top:10px;width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
 .pt-in{display:inline-block;margin-top:8px;color:var(--neon);font-weight:700;font-size:13px;text-decoration:none}
@@ -1938,6 +1946,8 @@ let armed = null; // slot selecionado na aba escalação
 let tt;
 function toast(m) { const t = document.getElementById('eToast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); }
 function short(name) { return name; }
+// rosto do jogador quando o Nó Tático tem a foto; senão, a camisa com o número
+function pface(clubId, num, cls, kit) { const ph = PHOTOS[clubId + ':' + num]; return ph ? `<img class="${cls} ph" src="${ph}" alt="" loading="lazy">` : shirtSVG(kit || CLUBS[clubId].kit, num, cls); }
 function pitchLines() { return `<svg class="lines" viewBox="0 0 68 88" preserveAspectRatio="none"><g fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".35"><rect x="2" y="2" width="64" height="84"/><line x1="2" y1="44" x2="66" y2="44"/><circle cx="34" cy="44" r="7.5"/><rect x="16" y="2" width="36" height="13"/><rect x="25" y="2" width="18" height="5"/><rect x="16" y="73" width="36" height="13"/><rect x="25" y="81" width="18" height="5"/></g><circle cx="34" cy="44" r=".6" fill="rgba(255,255,255,.6)"/></svg>`; }
 function playerOf(team, i) { const n = team.slots[i]; return n == null ? null : CLUBS[team.club].byNum[n]; }
 function renderPitch(el, team, opts) {
@@ -1947,7 +1957,7 @@ function renderPitch(el, team, opts) {
     const p = opts.players ? opts.players[i] : playerOf(team, i);
     const kit = opts.players ? (p && CLUBS[p.club].kit) : CLUBS[team.club].kit;
     const inner = p
-      ? `${shirtSVG(kit, opts.players ? p.p[0] : p[0], 'sh')}<span class="nm">${opts.players ? p.p[2] : p[2]}</span>`
+      ? `${pface(opts.players ? p.club : team.club, opts.players ? p.p[0] : p[0], 'sh', kit)}<span class="nm">${opts.players ? p.p[2] : p[2]}</span>`
       : `<span class="emp">+</span>`;
     return `<button class="slot${armed === i && opts.armable ? ' arm' : ''}" data-i="${i}" style="left:${s[1]}%;top:${s[2]}%">${inner}<span class="rl">${s[0]}</span></button>`;
   }).join('');
@@ -1985,7 +1995,7 @@ function pickClub(cur, cb) {
 function pickPlayer(team, i, cb) {
   const role = F[team.form][i][0], g = RG[role], club = CLUBS[team.club];
   const cur = team.slots[i];
-  const item = p => { const at = team.slots.indexOf(p[0]); return `<button class="pl${at >= 0 ? ' in' : ''}" data-n="${p[0]}">${shirtSVG(club.kit, p[0], 'msh')}<span>${p[2]}</span><span class="tag">${at === i ? 'nesta posição' : at >= 0 ? 'escalado · ' + F[team.form][at][0] : POS1[p[1]]}</span></button>`; };
+  const item = p => { const at = team.slots.indexOf(p[0]); return `<button class="pl${at >= 0 ? ' in' : ''}" data-n="${p[0]}">${pface(club.id, p[0], 'msh')}<span>${p[2]}</span><span class="tag">${at === i ? 'nesta posição' : at >= 0 ? 'escalado · ' + F[team.form][at][0] : POS1[p[1]]}</span></button>`; };
   const pref = club.players.filter(p => p[1] === g), rest = ['G', 'D', 'M', 'A'].filter(x => x !== g);
   let html = `<div class="sq"><h4>Indicados · ${POSN[g]}</h4>${pref.map(item).join('')}`;
   rest.forEach(x => { html += `<h4>${POSN[x]}</h4>` + club.players.filter(p => p[1] === x).map(item).join(''); });
@@ -2009,7 +2019,7 @@ function renderEsc() {
   document.getElementById('escCount').textContent = `${n}/11 escalados`;
   document.getElementById('escSquad').innerHTML = ['G', 'D', 'M', 'A'].map(g => `<h4>${POSN[g]}</h4>` + club.players.filter(p => p[1] === g).map(p => {
     const at = t.slots.indexOf(p[0]);
-    return `<button class="pl${at >= 0 ? ' in' : ''}" data-n="${p[0]}">${shirtSVG(club.kit, p[0], 'msh')}<span>${p[2]}</span><span class="tag">${at >= 0 ? '✓ ' + F[t.form][at][0] : POS1[p[1]]}</span></button>`;
+    return `<button class="pl${at >= 0 ? ' in' : ''}" data-n="${p[0]}">${pface(club.id, p[0], 'msh')}<span>${p[2]}</span><span class="tag">${at >= 0 ? '✓ ' + F[t.form][at][0] : POS1[p[1]]}</span></button>`;
   }).join('')).join('');
   save();
 }
@@ -2183,6 +2193,7 @@ const IMG = {};
 function loadImg(src) { return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }); }
 async function prep() {
   if (IMG.ok) return; const ids = Object.keys(CREST); const arr = await Promise.all(ids.map(id => loadImg(CREST[id]))); ids.forEach((id, k) => IMG[id] = arr[k]); IMG.logo = await loadImg(LOGO);
+  const pk = Object.keys(PHOTOS), pa = await Promise.all(pk.map(k => loadImg(PHOTOS[k]))); pk.forEach((k, i) => IMG['ph:' + k] = pa[i]);
   try { await Promise.all(['900 60px Montserrat', '800 30px Montserrat', '600 30px "Barlow Condensed"'].map(f => document.fonts.load(f))); } catch (e) {}
   IMG.ok = true;
 }
@@ -2224,7 +2235,9 @@ async function drawCard(kind) {
     if (players) { if (!players[i]) return; p = players[i].p; cl = CLUBS[players[i].club]; kit = cl.kit; }
     else { p = playerOf(team, i); if (!p) return; cl = CLUBS[team.club]; kit = cl.kit; }
     const cx = PX + s[1] / 100 * PW, cy = PY + (6 + (s[2] - 16) * 1.05) / 100 * PH;
-    drawShirt(x, kit, p[0], cx, cy, 90);
+    const phI = IMG['ph:' + cl.id + ':' + p[0]];
+    if (phI) { x.save(); x.beginPath(); x.arc(cx, cy, 44, 0, Math.PI * 2); x.fillStyle = '#0f2a1a'; x.fill(); x.clip(); x.drawImage(phI, cx - 44, cy - 44, 88, 88); x.restore(); x.beginPath(); x.arc(cx, cy, 44, 0, Math.PI * 2); x.lineWidth = 4; x.strokeStyle = '#3dff80'; x.stroke(); }
+    else drawShirt(x, kit, p[0], cx, cy, 90);
     x.font = '800 23px Montserrat, Arial, sans-serif'; const nm = ellipsize(x, p[2], 200); const tw = x.measureText(nm).width;
     const nx = Math.min(Math.max(cx, PX + tw / 2 + 16), PX + PW - tw / 2 - 16);
     x.fillStyle = 'rgba(0,0,0,.6)'; rr(x, nx - tw / 2 - 9, cy + 42, tw + 18, 32, 8); x.fill();
@@ -2268,7 +2281,7 @@ document.getElementById('eUpd').textContent = DATA.atualizado;
 fromHash();
 renderEsc(); renderDuelBuild(); setTab(ST.tab || 'esc');
 
-window.NT_esc = { CLUBS, DATA, shirtSVG, drawShirt, PHOTOS, saveBlob, toast };
+window.NT_esc = { CLUBS, DATA, shirtSVG, drawShirt, PHOTOS, pface, saveBlob, toast };
 
 })();
 
@@ -3068,7 +3081,7 @@ window.NT_esc = { CLUBS, DATA, shirtSVG, drawShirt, PHOTOS, saveBlob, toast };
     }
     const q = JG.qs[JG.i], ans = JG.picked != null;
     $('sec-jogador').innerHTML = top + `<div class="qz-card"><div class="qz-top"><span>Rodada <b>${JG.i + 1}</b>/10</span><span>Acertos <b>${JG.pts}</b></span></div><div class="qz-bar"><i style="width:${JG.i * 10}%"></i></div>
-      <div class="jg-who"><span class="jg-n">${q.p[0]}</span><b>${esc(q.p[2])}</b><small>${POSN[q.p[1]] || ''} · camisa ${q.p[0]} no Brasileirão 2026</small></div>
+      <div class="jg-who">${E().PHOTOS[q.id + ':' + q.p[0]] ? `<span class="jg-face"><img src="${E().PHOTOS[q.id + ':' + q.p[0]]}" alt=""></span>` : ''}<span class="jg-n">${q.p[0]}</span><b>${esc(q.p[2])}</b><small>${POSN[q.p[1]] || ''} · camisa ${q.p[0]} no Brasileirão 2026</small></div>
       <div class="jg-ops">${q.ops.map(id => `<button data-jg="${id}" class="${ans ? (id === q.id ? 'ok' : id === JG.picked ? 'bad' : 'off') : ''}"${ans ? ' disabled' : ''}>${chip(id)}<span>${esc(C[id].nome)}</span></button>`).join('')}</div>
       ${ans ? `<p class="qz-fb ${JG.picked === q.id ? 'ok' : 'bad'}">${JG.picked === q.id ? 'Acertou!' : `Ele é do <b>${esc(C[q.id].nome)}</b>.`}</p><button class="h-btn pri qz-big" id="jgNext">${JG.i === 9 ? 'Ver resultado' : 'Próximo'}</button>` : ''}</div>`;
   }
@@ -3545,12 +3558,12 @@ window.NT_esc = { CLUBS, DATA, shirtSVG, drawShirt, PHOTOS, saveBlob, toast };
     const cupLine = l => `<div class="tc-g ${l.win ? 'v' : 'd'}"><small>CB</small>${chip(TC.club)}<b>${l.a} x ${l.b}</b>${chip(l.opp)}<span>${l.fase} · ${esc(S.TEAMS[l.opp].nome)}${l.p ? ` (pên. ${l.p.a}x${l.p.b})` : ''}</span><i>${l.win ? 'V' : 'D'}</i></div>`;
     function pitch() {
       const s = TC, sl = slotsOf(s.form), kit = club().kit, X = E(), rows = ['A', 'M', 'D', 'G'];
-      return `<div class="tc-pitch">${rows.map(g => `<div class="tc-row">${sl.map((x, i) => x === g ? i : -1).filter(i => i >= 0).map(i => { const p = pl(s.xi[i]), off = p[1] !== g; return `<button data-xs="${i}" class="${s.pick === i ? 'on' : ''}${off ? ' off' : ''}">${X.shirtSVG(kit, p[0])}<span>${esc(p[2])}</span>${off ? '<em>fora de posição</em>' : ''}</button>`; }).join('')}</div>`).join('')}</div>`;
+      return `<div class="tc-pitch">${rows.map(g => `<div class="tc-row">${sl.map((x, i) => x === g ? i : -1).filter(i => i >= 0).map(i => { const p = pl(s.xi[i]), off = p[1] !== g; return `<button data-xs="${i}" class="${s.pick === i ? 'on' : ''}${off ? ' off' : ''}">${X.pface(TC.club, p[0], 'tc-f', kit)}<span>${esc(p[2])}</span>${off ? '<em>fora de posição</em>' : ''}</button>`; }).join('')}</div>`).join('')}</div>`;
     }
     function bench() {
       const s = TC, g = slotsOf(s.form)[s.pick], P = club().players.filter(p => !s.xi.includes(p[0])).sort((a, b) => (a[1] !== g) - (b[1] !== g) || a[0] - b[0]);
       const cur = pl(s.xi[s.pick]);
-      return `<div class="tc-bench"><p class="cr-l">Trocar ${esc(cur[2])} (${GN[g]}) por:</p><div class="tc-bl">${P.map(p => `<button data-xb="${p[0]}"><b>${p[0]}</b><span>${esc(p[2])}</span><small class="${p[1] === g ? 'ok' : ''}">${GN[p[1]]}</small></button>`).join('')}</div></div>`;
+      return `<div class="tc-bench"><p class="cr-l">Trocar ${esc(cur[2])} (${GN[g]}) por:</p><div class="tc-bl">${P.map(p => `<button data-xb="${p[0]}">${E().PHOTOS[TC.club + ':' + p[0]] ? `<img class="tc-bf" src="${E().PHOTOS[TC.club + ':' + p[0]]}" alt="" loading="lazy">` : `<b>${p[0]}</b>`}<span>${esc(p[2])}</span><small class="${p[1] === g ? 'ok' : ''}">${GN[p[1]]}</small></button>`).join('')}</div></div>`;
     }
     function renderTecnico() {
       if (!TC) tcNew();
@@ -3589,7 +3602,7 @@ window.NT_esc = { CLUBS, DATA, shirtSVG, drawShirt, PHOTOS, saveBlob, toast };
           <p class="tc-scout"><b>Relatório do auxiliar:</b> ${esc(st.h)}</p>
           <p class="cr-l">Postura do time</p><div class="tc-opt">${Object.keys(POST).map(k => `<button data-fp="${k}" class="${F.post === k ? 'on' : ''}">${POST[k]}</button>`).join('')}</div>
           <p class="cr-l">Marcação</p><div class="tc-opt">${Object.keys(MARC).map(k => `<button data-fm="${k}" class="${F.marc === k ? 'on' : ''}">${MARC[k]}</button>`).join('')}</div>
-          <p class="cr-l">Batedor de pênalti</p><div class="tc-opt tk">${takers.map(p => `<button data-ft="${esc(p[2])}" class="${F.taker === p[2] ? 'on' : ''}">${esc(p[2])}</button>`).join('')}</div>
+          <p class="cr-l">Batedor de pênalti</p><div class="tc-opt tk">${takers.map(p => `<button data-ft="${esc(p[2])}" class="${F.taker === p[2] ? 'on' : ''}">${E().PHOTOS[TC.club + ':' + p[0]] ? `<img class="tc-tf" src="${E().PHOTOS[TC.club + ':' + p[0]]}" alt="">` : ''}${esc(p[2])}</button>`).join('')}</div>
           <button class="h-btn pri qz-big" id="tcPlayFinal"${F.post && F.marc && F.taker ? '' : ' disabled'}>Começar a final</button></div></div>`;
         return;
       }
@@ -3754,7 +3767,7 @@ window.NT_esc = { CLUBS, DATA, shirtSVG, drawShirt, PHOTOS, saveBlob, toast };
   function trSearch(q) {
     const r = $('shRes'); if (!r) return; const qq = norm(q.trim()), out = [];
     if (qq.length >= 2) E().DATA.clubs.forEach(k => { if (k.id === TR.club) return; k.players.forEach(p => { if (out.length < 30 && norm(p[2]).includes(qq)) out.push([k, p]); }); });
-    r.innerHTML = out.map(([k, p]) => `<button data-pk="${k.id}:${p[0]}">${CREST[k.id] ? `<img src="${CREST[k.id]}" alt="">` : ''}<span>${esc(p[2])}</span><small>${esc(k.sigla)} · ${({ G: 'GOL', D: 'DEF', M: 'MEI', A: 'ATA' })[p[1]]}</small></button>`).join('') + (q.trim().length >= 2 ? `<button data-pk="free"><span class="mv-plus">+</span><span>Usar “${esc(q.trim())}”</span><small>outro clube / exterior</small></button>` : '');
+    r.innerHTML = out.map(([k, p]) => `<button data-pk="${k.id}:${p[0]}">${E().PHOTOS[k.id + ':' + p[0]] ? `<img class="sr-f" src="${E().PHOTOS[k.id + ':' + p[0]]}" alt="">` : ''}${CREST[k.id] ? `<img src="${CREST[k.id]}" alt="">` : ''}<span>${esc(p[2])}</span><small>${esc(k.sigla)} · ${({ G: 'GOL', D: 'DEF', M: 'MEI', A: 'ATA' })[p[1]]}</small></button>`).join('') + (q.trim().length >= 2 ? `<button data-pk="free"><span class="mv-plus">+</span><span>Usar “${esc(q.trim())}”</span><small>outro clube / exterior</small></button>` : '');
   }
   function showPick() {
     const el = $('shPick'); if (!el || !SH.pick) return; const a = arrInfo(SH.pick);
