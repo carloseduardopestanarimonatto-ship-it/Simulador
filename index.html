@@ -2635,7 +2635,12 @@ window.NT_esc = { CLUBS, DATA, shirtSVG, drawShirt, PHOTOS, pface, saveBlob, toa
   const mkN = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
   // foto: a da movimentação (painel) ou a do elenco nos Games (pasta do Drive)
   const mkFace = i => { if (i.foto) return i.foto; const E = window.NT_esc; if (!E || !E.CLUBS) return ''; const n = mkN(i.nome);
-    for (const cid of [i.time].concat(Object.keys(E.CLUBS))) { const c = E.CLUBS[cid]; if (!c || !c.players) continue; const p = c.players.find(p => mkN(p[2]) === n); if (p && E.PHOTOS[cid + ':' + p[0]]) return E.PHOTOS[cid + ':' + p[0]]; } return ''; };
+    const ids = Object.keys(E.CLUBS), on = mkN(i.outro || '');
+    const home = mkDir(i) === 'in' ? ids.find(c => E.CLUBS[c] && (mkN(E.CLUBS[c].nome || '') === on || mkN(c) === on)) : i.time;
+    const hit = cid => { const c = E.CLUBS[cid]; const p = c && c.players && c.players.find(p => mkN(p[2]) === n); return p ? [cid, p[0]] : null; };
+    let h = home && hit(home);
+    if (!h) { const all = ids.map(hit).filter(Boolean); if (all.length === 1) h = all[0]; }
+    return h ? (E.PHOTOS[h[0] + ':' + h[1]] || '') : ''; };
   const mkIni = n => esc(String(n || '?').split(/\s+/).filter(w => w.length > 2 || /^[A-ZÀ-Ú]/.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?');
   const mkDir = i => i.dir || (i.tipo === 'chegou' ? 'in' : i.tipo === 'renovou' ? 'stay' : 'out');
   const MK_ARR = { chegou: 'solid', saiu: 'solid', negocia: 'dash', rumor: 'dot', renovou: 'stay' };
