@@ -1004,6 +1004,14 @@ body.adm-out .adm-head{justify-content:center;text-align:center}
 .mkx-rt{color:var(--neon);font:800 13px var(--head);text-transform:uppercase;letter-spacing:.3px}
 .mkx-obs{color:#dfe5e1;font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .mkx-f{color:var(--mut);font-size:12px}
+.mkx-rot{position:relative;min-height:340px;border-radius:14px;overflow:hidden}
+.mkx-rot .mkx-feat{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;pointer-events:none;transition:opacity .7s}
+.mkx-rot .mkx-feat.on{opacity:1;pointer-events:auto}
+.mkx-dots{position:absolute;top:12px;right:14px;display:flex;gap:6px;z-index:3}
+.mkx-dots button{width:9px;height:9px;border-radius:50%;border:0;background:rgba(255,255,255,.4);padding:0;cursor:pointer}
+.mkx-dots button.on{background:var(--neon);width:22px;border-radius:6px}
+@media (max-width:900px){.mkx-rot{min-height:380px}}
+@media (max-width:560px){.mkx-rot{min-height:500px}}
 .mkx-side{display:flex;flex-direction:column;min-width:0}
 .mkx-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px;margin-bottom:4px}
 .mkx-st button{background:rgba(255,255,255,.03);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:10px;padding:8px 6px;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;font:inherit}
@@ -2653,14 +2661,18 @@ window.NT_esc = { CLUBS, DATA, shirtSVG, drawShirt, PHOTOS, pface, saveBlob, toa
   }
   function homeMercado() {
     const L = mkSort(MK().itens); if (!L.length) return '';
-    const D = MK_DEST, f = L.find(i => i.id === D.id) || L.find(i => i.tipo === 'negocia') || L[0], big = f.capa || (f.id === D.id ? D.img : '');
-    const T = MK_T[f.tipo] || MK_T.rumor, d = mkDir(f);
-    const rota = d === 'stay' ? tinfo(f.time).nome : d === 'in' ? `${esc(f.outro || '?')} → ${esc(tinfo(f.time).nome)}` : `${esc(tinfo(f.time).nome)} → ${esc(f.outro || 'em aberto')}`;
-    const cnt = Object.keys(MK_T).map(k => [k, L.filter(i => i.tipo === k).length]).filter(x => x[1]);
-    const rest = L.filter(i => i !== f).slice(0, 5);
-    return `<div class="h-card h-mkx"><h4>Mercado da <span>Bola</span><small class="mkx-sub">Janela 2027 · ${L.length} movimentações</small><button class="more" data-sec="mercado">Ver tudo ›</button></h4>
-      <div class="mkx-top">
-        <button class="mkx-feat" data-sec="mercado" style="--c:${T[1]}${big ? `;--bg:url('${big}')` : ''}">
+    const D = MK_DEST, first = L.find(i => i.id === D.id);
+    const bigOf = i => i.capa || (i.id === D.id ? D.img : '');
+    // destaque gira entre as negociações que têm foto grande; Danilo (MK_DEST) abre a fila
+    let R = L.filter(i => bigOf(i) && i.tipo === 'negocia');
+    if (R.length < 3) R = R.concat(L.filter(i => bigOf(i) && !R.includes(i)));
+    if (first && bigOf(first)) R = [first].concat(R.filter(i => i !== first));
+    if (!R.length) R = [first || L[0]];
+    R = R.slice(0, 8);
+    const slide = (f, k) => {
+      const T = MK_T[f.tipo] || MK_T.rumor, d = mkDir(f), big = bigOf(f);
+      const rota = d === 'stay' ? tinfo(f.time).nome : d === 'in' ? `${esc(f.outro || '?')} → ${esc(tinfo(f.time).nome)}` : `${esc(tinfo(f.time).nome)} → ${esc(f.outro || 'em aberto')}`;
+      return `<button class="mkx-feat${k === 0 ? ' on' : ''}" data-sec="mercado" style="--c:${T[1]}${big ? `;--bg:url('${big}')` : ''}">
           <span class="mkx-ov">
             <span class="mkx-kick"><span class="mk-tag" style="--c:${T[1]}">${T[0]}</span><small>Destaque do mercado</small></span>
             <span class="mkx-vis">${mkVis(f)}</span>
@@ -2669,13 +2681,27 @@ window.NT_esc = { CLUBS, DATA, shirtSVG, drawShirt, PHOTOS, pface, saveBlob, toa
             <span class="mkx-obs">${esc(f.obs || '')}</span>
             <small class="mkx-f">${esc([f.d, f.fonte ? 'Fonte: ' + f.fonte : ''].filter(Boolean).join(' · '))}</small>
           </span>
-        </button>
+        </button>`;
+    };
+    const cnt = Object.keys(MK_T).map(k => [k, L.filter(i => i.tipo === k).length]).filter(x => x[1]);
+    const rest = L.filter(i => !R.includes(i)).slice(0, 5);
+    return `<div class="h-card h-mkx"><h4>Mercado da <span>Bola</span><small class="mkx-sub">Janela 2027 · ${L.length} movimentações</small><button class="more" data-sec="mercado">Ver tudo ›</button></h4>
+      <div class="mkx-top">
+        <div class="mkx-rot" id="mkxRot">${R.map(slide).join('')}${R.length > 1 ? `<div class="mkx-dots">${R.map((f, k) => `<button data-mk="${k}" class="${k === 0 ? 'on' : ''}" aria-label="${esc(f.nome)}"></button>`).join('')}</div>` : ''}</div>
         <div class="mkx-side">
           <div class="mkx-st">${cnt.map(([k, n]) => `<button data-sec="mercado" style="--c:${MK_T[k][1]}"><b>${n}</b><span>${MK_T[k][0]}</span></button>`).join('')}</div>
           <div class="mkx-list">${rest.map(i => mkItem(i, 1)).join('')}</div>
         </div>
       </div></div>`;
   }
+  // rotação do destaque do mercado (6 s; pausa com o mouse em cima)
+  (function () {
+    let k = 0, hold = false;
+    const show = n => { const r = document.getElementById('mkxRot'); if (!r) return; const s = r.querySelectorAll('.mkx-feat'); if (s.length < 2) return; k = (n + s.length) % s.length; s.forEach((e, i) => e.classList.toggle('on', i === k)); r.querySelectorAll('.mkx-dots button').forEach((e, i) => e.classList.toggle('on', i === k)); };
+    setInterval(() => { const r = document.getElementById('mkxRot'); if (!r || hold || !r.offsetParent || document.hidden) return; const on = [...r.querySelectorAll('.mkx-feat')].findIndex(e => e.classList.contains('on')); show((on < 0 ? 0 : on) + 1); }, 6000);
+    document.addEventListener('click', e => { const b = e.target.closest('.mkx-dots [data-mk]'); if (!b) return; e.stopPropagation(); e.preventDefault(); show(+b.dataset.mk); }, true);
+    document.addEventListener('mouseover', e => { hold = !!e.target.closest('#mkxRot'); });
+  })();
   function renderHome() {
     const rows = S.table(), T = S.TEAMS, ng = nextGame();
     const tr = (r, i) => `<tr class="${i >= 16 ? 'z4' : ''}${i === 5 ? ' sep' : ''}"><td class="i">${i + 1}</td><td><img src="${CREST[r.id]}" alt="">${T[r.id].nome}</td><td class="p">${r.p}</td></tr>`;
