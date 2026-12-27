@@ -1046,6 +1046,14 @@ body.adm-out .adm-head{justify-content:center;text-align:center}
 .fer-d{margin-top:16px}
 .fer-d summary{cursor:pointer;color:var(--neon);font-weight:800}
 .fer-d table{margin-top:10px}
+.h-ny{position:relative;overflow:hidden;border-radius:18px;margin:0 0 16px;padding:22px 22px 20px;background:radial-gradient(120% 140% at 0% 0%,#1d6b3d 0%,#0d3b22 55%,#08200f 100%);border:1px solid rgba(242,201,76,.35);display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.h-ny::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#f2c94c 1.5px,transparent 2px) 0 0/34px 34px,radial-gradient(circle,rgba(255,255,255,.5) 1px,transparent 1.5px) 17px 17px/34px 34px;opacity:.18;pointer-events:none}
+.h-ny .ny-y{position:relative;font:900 clamp(54px,11vw,96px)/.9 var(--head);color:#f2c94c;letter-spacing:-2px;text-shadow:0 4px 24px rgba(242,201,76,.35)}
+.h-ny .ny-t{position:relative;flex:1;min-width:220px}
+.h-ny .ny-t small{display:block;font:800 12px var(--head);letter-spacing:1.5px;text-transform:uppercase;color:#f2c94c;margin-bottom:4px}
+.h-ny .ny-t b{display:block;font:900 clamp(22px,4vw,30px)/1.1 var(--head);text-transform:uppercase;color:#fff}
+.h-ny .ny-t p{margin:8px 0 0;color:#d7e3db;font-size:15px;line-height:1.5;max-width:62ch}
+.h-ny .ny-c{position:relative;font:800 13px var(--head);color:#08200f;background:#f2c94c;border-radius:99px;padding:6px 12px;display:inline-block;margin-top:10px}
 .h-fer .hf-in{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 .h-fer .hf-in small{display:block;color:#f2c94c;font:800 11px var(--head);letter-spacing:1.5px;text-transform:uppercase}
 .h-fer .hf-in b{display:block;font-size:22px;font-weight:900;text-transform:uppercase}
@@ -2914,7 +2922,9 @@ window.NT_esc = { CLUBS, DATA, shirtSVG, drawShirt, PHOTOS, pface, saveBlob, toa
     const dc = (COMPS.dicas.jogos || []).slice(0, 3);
     const dcHtml = dc.length ? `<div class="hd-grid">${dc.map(j => `<button class="hd-c" data-sec="dicas"><small>${esc(j.comp || 'Futebol')} · ${esc([j.d, j.h].filter(Boolean).join(' · '))}</small><div>${nameChip(j.a)}<b>${esc(j.a)}</b><i>x</i><b>${esc(j.b)}</b>${nameChip(j.b)}</div>${j.onde ? `<span>Onde ver: ${esc(j.onde)}</span>` : ''}${j.autor ? `<span class="by">Dica de ${esc(j.autor)}</span>` : ''}</button>`).join('')}</div>` : '<p class="hp-soon">Em breve os jogos que a equipe recomenda para a semana.</p>';
     const half = Math.ceil(rows.length / 2), trF = (r, i) => `<tr class="${i < 4 ? 'g4' : i >= 16 ? 'z4' : ''}"><td class="i">${i + 1}</td><td><img src="${CREST[r.id]}" alt="">${T[r.id].nome}</td><td class="p">${r.p}</td></tr>`;
-    $('sec-home').innerHTML = (AV ? `<div class="h-aviso">${esc(AV)}</div>` : '') + heroHtml(EVT()) + selHtml + `
+    const nyD = new Date(), nyOn = nyD < new Date(2027, 0, 16), nyLeft = Math.ceil((new Date(2027, 0, 1) - nyD) / 864e5);
+    const nyHtml = nyOn ? `<div class="h-ny"><div class="ny-y">2027</div><div class="ny-t"><small>${nyLeft > 0 ? 'Um recado da bancada' : 'Feliz ano novo!'}</small><b>Feliz 2027, torcedor!</b><p>Dudu, Arthur, Guilherme e Giovanni agradecem quem acompanhou o Nó Tático em 2026. Em 2027 tem mais programa, mais análise e mais resenha. Sábado, 11h, na Rádio Boa Nova FM 96.3 e no YouTube.</p>${nyLeft > 0 ? `<span class="ny-c">${nyLeft === 1 ? 'Falta 1 dia' : 'Faltam ' + nyLeft + ' dias'} para 2027</span>` : ''}</div></div>` : '';
+    $('sec-home').innerHTML = (AV ? `<div class="h-aviso">${esc(AV)}</div>` : '') + nyHtml + heroHtml(EVT()) + selHtml + `
       ${homeMercado()}
       <div class="dest">
         <div class="car" id="car">${car.map(slide).join('')}<div class="dots">${car.map((n, i) => `<button data-ci="${i}" class="${i === 0 ? 'on' : ''}" aria-label="Notícia ${i + 1}"></button>`).join('')}</div></div>
