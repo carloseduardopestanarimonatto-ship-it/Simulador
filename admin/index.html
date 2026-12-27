@@ -3351,59 +3351,50 @@ window.NT_esc = { CLUBS, DATA, shirtSVG, drawShirt, PHOTOS, pface, saveBlob, toa
     const im = await apImg(nCapa(n)), v = newsVis(n), box = { tit: null, lead: null };
     if (im) {
       apCover(x, im, 0, 0, AP_W, AP_H);
-      let g = x.createLinearGradient(0, 0, AP_W, 0); g.addColorStop(0, 'rgba(8,9,8,.94)'); g.addColorStop(.45, 'rgba(8,9,8,.7)'); g.addColorStop(.8, 'rgba(8,9,8,.05)'); g.addColorStop(1, 'rgba(8,9,8,0)'); x.fillStyle = g; x.fillRect(0, 0, AP_W, AP_H);
-      g = x.createLinearGradient(0, AP_H * .35, 0, AP_H); g.addColorStop(0, 'rgba(8,9,8,0)'); g.addColorStop(1, 'rgba(8,9,8,.92)'); x.fillStyle = g; x.fillRect(0, 0, AP_W, AP_H);
+      const g = x.createLinearGradient(0, AP_H * .5, 0, AP_H); g.addColorStop(0, 'rgba(8,9,8,0)'); g.addColorStop(1, 'rgba(8,9,8,.88)'); x.fillStyle = g; x.fillRect(0, 0, AP_W, AP_H);
     } else {
       apGlow(x);
       const ids = v ? [v.a, v.b].filter(Boolean) : [];
-      const cr = await Promise.all(ids.map(id => apImg(tinfo(id).img)));
-      const ok = cr.filter(Boolean);
-      if (ok.length === 2) { x.globalAlpha = .95; ok.forEach((ci, k) => { const s = 340, cx = 1200 + k * 500, cy = 330; const r = Math.min(s / ci.width, s / ci.height); x.drawImage(ci, cx - ci.width * r / 2, cy - ci.height * r / 2, ci.width * r, ci.height * r); }); x.globalAlpha = 1; x.font = '900 120px Montserrat'; x.fillStyle = '#3dff80'; x.textAlign = 'center'; x.fillText(v.mid || 'x', 1450, 372); x.textAlign = 'left'; }
-      else if (ok.length === 1) { const ci = ok[0], s = 520, r = Math.min(s / ci.width, s / ci.height); x.drawImage(ci, 1500 - ci.width * r / 2, 380 - ci.height * r / 2, ci.width * r, ci.height * r); }
-      else if (logo) { x.globalAlpha = .12; const s = 760, r = Math.min(s / logo.width, s / logo.height); x.drawImage(logo, 1500 - logo.width * r / 2, 420 - logo.height * r / 2, logo.width * r, logo.height * r); x.globalAlpha = 1; }
+      const ok = (await Promise.all(ids.map(id => apImg(tinfo(id).img)))).filter(Boolean);
+      const put = (ci, cx, cy, s) => { const r = Math.min(s / ci.width, s / ci.height); x.drawImage(ci, cx - ci.width * r / 2, cy - ci.height * r / 2, ci.width * r, ci.height * r); };
+      if (ok.length === 2) { put(ok[0], 600, 390, 460); put(ok[1], 1320, 390, 460); x.font = '900 140px Montserrat'; x.fillStyle = '#3dff80'; x.textAlign = 'center'; x.fillText(v.mid || 'x', 960, 440); x.textAlign = 'left'; }
+      else if (ok.length === 1) put(ok[0], 960, 380, 520);
+      else if (logo) put(logo, 960, 420, 620);
     }
-    if (logo) { const s = 118, r = Math.min(s / logo.width, s / logo.height); x.drawImage(logo, 80, 56, logo.width * r, logo.height * r); }
-    x.font = '800 30px Montserrat'; x.fillStyle = 'rgba(255,255,255,.85)'; x.textAlign = 'right'; x.fillText(String(idx).padStart(2, '0') + ' / ' + String(tot).padStart(2, '0'), AP_W - 80, 110); x.textAlign = 'left';
-    // bloco de texto alinhado por baixo
-    const W = im ? 1180 : 1000, T = apFit(x, n.titulo, W, 92, 52), lh = Math.round(T.s * 1.04);
-    x.font = '600 34px Montserrat'; const LL = apWrap(x, nLead(n), W, 2);
-    const hT = T.L.length * lh, hL = LL.length ? LL.length * 46 + 26 : 0, yEnd = 940;
-    const yTit = yEnd - hL - hT, yPill = yTit - T.s * .2 - 84;
-    apPill(x, (n.tag || 'Nó Tático').toUpperCase(), 80, yPill);
-    if (n.d) { const pw = apPillW(x, n); x.font = '700 28px Montserrat'; x.fillStyle = 'rgba(255,255,255,.7)'; x.textBaseline = 'middle'; x.fillText(n.d, 80 + pw + 22, yPill + 28); x.textBaseline = 'alphabetic'; }
-    box.tit = { x: 80, y: yTit, w: W + 60, h: hT + 10, s: T.s, t: T.L.join('\n') };
-    box.lead = LL.length ? { x: 80, y: yTit + hT + 22, w: W + 60, h: LL.length * 46 + 8, s: 34, t: LL.join('\n') } : null;
-    if (withText) {
-      x.fillStyle = '#fff'; x.font = `900 ${T.s}px Montserrat`; x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 18; T.L.forEach((l, k) => x.fillText(l, 80, yTit + T.s * .82 + k * lh)); x.shadowBlur = 0;
-      x.fillStyle = '#d6d6cf'; x.font = '600 34px Montserrat'; LL.forEach((l, k) => x.fillText(l, 80, yTit + hT + 22 + 34 + k * 46));
-    }
-    apNeon(x, 990, 80, AP_W - 80);
-    x.font = '800 24px Montserrat'; x.fillStyle = 'rgba(255,255,255,.6)'; x.fillText('NOTATICO.PAGES.DEV', 80, 1040);
-    x.textAlign = 'right'; x.fillText((n.autor || 'Nó Tático').toUpperCase(), AP_W - 80, 1040); x.textAlign = 'left';
+    if (logo) { const s = 96, r = Math.min(s / logo.width, s / logo.height); x.drawImage(logo, 64, 48, logo.width * r, logo.height * r); }
+    // só o título, embaixo
+    const W = 1500, T = apFit(x, n.titulo, W, 76, 52), lh = Math.round(T.s * 1.04), yTit = 1000 - T.L.length * lh;
+    apPill(x, (n.tag || 'Nó Tático').toUpperCase(), 72, yTit - 78);
+    box.tit = { x: 72, y: yTit, w: W + 60, h: T.L.length * lh + 10, s: T.s, t: T.L.join('\n') };
+    if (withText) { x.fillStyle = '#fff'; x.font = `900 ${T.s}px Montserrat`; x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 20; T.L.forEach((l, k) => x.fillText(l, 72, yTit + T.s * .82 + k * lh)); x.shadowBlur = 0; }
+    apNeon(x, AP_H - 22, 0, AP_W);
     return { c, box };
   }
   function apPillW(x, n) { x.font = '900 30px Montserrat'; return x.measureText((n.tag || 'Nó Tático').toUpperCase()).width + 44; }
   async function apDrawCover(L, logo, withText) {
     const c = document.createElement('canvas'); c.width = AP_W; c.height = AP_H; const x = c.getContext('2d'); apGlow(x);
-    const ims = (await Promise.all(L.slice(0, 4).map(n => apImg(nCapa(n))))).filter(Boolean);
-    // mosaico de fotos à direita
-    const pos = [[1040, 90, 400, 430, -4], [1470, 150, 380, 400, 5], [1080, 560, 380, 400, 3], [1490, 590, 360, 380, -5]];
-    ims.forEach((im, k) => { const [X, Y, W, H, rot] = pos[k]; x.save(); x.translate(X + W / 2, Y + H / 2); x.rotate(rot * Math.PI / 180); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 40; x.fillStyle = '#fff'; x.fillRect(-W / 2 - 10, -H / 2 - 10, W + 20, H + 20); x.shadowBlur = 0; x.beginPath(); x.rect(-W / 2, -H / 2, W, H); x.clip(); apCover(x, im, -W / 2, -H / 2, W, H); x.restore(); });
-    if (!ims.length && logo) { x.globalAlpha = .14; const s = 820, r = Math.min(s / logo.width, s / logo.height); x.drawImage(logo, 1440 - logo.width * r / 2, 540 - logo.height * r / 2, logo.width * r, logo.height * r); x.globalAlpha = 1; }
-    if (logo) { const s = 200, r = Math.min(s / logo.width, s / logo.height); x.drawImage(logo, 80, 90, logo.width * r, logo.height * r); }
-    apPill(x, L.length + (L.length === 1 ? ' NOTÍCIA' : ' NOTÍCIAS'), 84, 420);
-    const T = apFit(x, AP.titulo || 'Notícias da semana', 880, 120, 72), lh = Math.round(T.s * 1.02);
-    const box = { tit: { x: 80, y: 510, w: 940, h: T.L.length * lh + 10, s: T.s, t: T.L.join('\n') }, lead: { x: 80, y: 510 + T.L.length * lh + 28, w: 900, h: 60, s: 38, t: AP.sub || apSubDef() } };
-    if (withText) { x.fillStyle = '#fff'; x.font = `900 ${T.s}px Montserrat`; T.L.forEach((l, k) => x.fillText(l, 80, 510 + T.s * .82 + k * lh)); x.fillStyle = '#3dff80'; x.font = '800 38px Montserrat'; x.fillText(box.lead.t, 80, box.lead.y + 40); }
-    apNeon(x, 990, 80, AP_W - 80); x.font = '800 24px Montserrat'; x.fillStyle = 'rgba(255,255,255,.6)'; x.fillText('NÓ TÁTICO · SÁBADO, 11H · RÁDIO BOA NOVA FM 96.3 E YOUTUBE', 80, 1040);
+    const ims = (await Promise.all(L.slice(0, 6).map(n => apImg(nCapa(n))))).filter(Boolean);
+    const H2 = AP_H / 2, W2 = AP_W / 2, W3 = AP_W / 3;
+    const LAY = { 1: [[0, 0, AP_W, AP_H]], 2: [[0, 0, W2, AP_H], [W2, 0, W2, AP_H]], 3: [[0, 0, W2, AP_H], [W2, 0, W2, H2], [W2, H2, W2, H2]], 4: [[0, 0, W2, H2], [W2, 0, W2, H2], [0, H2, W2, H2], [W2, H2, W2, H2]], 6: [0, 1, 2, 3, 4, 5].map(k => [(k % 3) * W3, Math.floor(k / 3) * H2, W3, H2]) };
+    const n = ims.length >= 6 ? 6 : ims.length === 5 ? 4 : ims.length, lay = LAY[n] || [];
+    lay.forEach(([X, Y, W, H], k) => { x.save(); x.beginPath(); x.rect(X + 3, Y + 3, W - 6, H - 6); x.clip(); apCover(x, ims[k], X, Y, W, H); x.restore(); });
+    if (n) { const g = x.createLinearGradient(0, 0, 0, AP_H); g.addColorStop(0, 'rgba(8,9,8,.15)'); g.addColorStop(.55, 'rgba(8,9,8,.35)'); g.addColorStop(1, 'rgba(8,9,8,.9)'); x.fillStyle = g; x.fillRect(0, 0, AP_W, AP_H); }
+    else if (logo) { x.globalAlpha = .14; const s = 820, r = Math.min(s / logo.width, s / logo.height); x.drawImage(logo, 1440 - logo.width * r / 2, 540 - logo.height * r / 2, logo.width * r, logo.height * r); x.globalAlpha = 1; }
+    if (logo) { const s = 170, r = Math.min(s / logo.width, s / logo.height); x.drawImage(logo, 64, 48, logo.width * r, logo.height * r); }
+    const T = apFit(x, AP.titulo || 'Notícias da semana', 1500, 140, 84), lh = Math.round(T.s * 1.0), yT = 1000 - T.L.length * lh;
+    apPill(x, (AP.sub || apSubDef()).toUpperCase(), 72, yT - 80);
+    const box = { tit: { x: 72, y: yT, w: 1600, h: T.L.length * lh + 10, s: T.s, t: T.L.join('\n') }, lead: null };
+    if (withText) { x.fillStyle = '#fff'; x.font = `900 ${T.s}px Montserrat`; x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 20; T.L.forEach((l, k) => x.fillText(l, 72, yT + T.s * .82 + k * lh)); x.shadowBlur = 0; }
+    apNeon(x, AP_H - 22, 0, AP_W);
     return { c, box };
   }
   async function apDrawEnd(logo, withText) {
     const c = document.createElement('canvas'); c.width = AP_W; c.height = AP_H; const x = c.getContext('2d'); apGlow(x);
-    if (logo) { const s = 380, r = Math.min(s / logo.width, s / logo.height); x.drawImage(logo, AP_W / 2 - logo.width * r / 2, 150, logo.width * r, logo.height * r); }
-    const box = { tit: { x: 160, y: 590, w: 1600, h: 130, s: 104, t: 'VALEU, TORCEDOR!', c: 1 }, lead: { x: 160, y: 740, w: 1600, h: 120, s: 40, t: 'Sábado, 11h, na Rádio Boa Nova FM 96.3 e no YouTube. Mais notícias em notatico.pages.dev', c: 1 } };
-    if (withText) { x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '900 104px Montserrat'; x.fillText(box.tit.t, AP_W / 2, 690); x.fillStyle = '#3dff80'; x.font = '800 40px Montserrat'; x.fillText('Sábado, 11h, na Rádio Boa Nova FM 96.3 e no YouTube.', AP_W / 2, 790); x.fillStyle = 'rgba(255,255,255,.75)'; x.font = '700 34px Montserrat'; x.fillText('Mais notícias em notatico.pages.dev', AP_W / 2, 845); x.textAlign = 'left'; }
-    apNeon(x, 990, 80, AP_W - 80);
+    if (logo) { const s = 460, r = Math.min(s / logo.width, s / logo.height); x.drawImage(logo, AP_W / 2 - logo.width * r / 2, 150, logo.width * r, logo.height * r); }
+    const box = { tit: { x: 160, y: 680, w: 1600, h: 130, s: 104, t: 'VALEU, TORCEDOR!', c: 1 }, lead: null };
+    if (withText) { x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '900 104px Montserrat'; x.fillText(box.tit.t, AP_W / 2, 780); x.textAlign = 'left'; }
+        x.font = '900 30px Montserrat'; const t = 'SÁBADO, 11H · BOA NOVA FM 96.3 · YOUTUBE', w = x.measureText(t).width + 44; apPill(x, t, AP_W / 2 - w / 2, 850);
+    apNeon(x, AP_H - 22, 0, AP_W);
     return { c, box };
   }
   function apSubDef() { const L = AP.sel.map(apFind).filter(Boolean), ds = L.map(n => n.d).filter(Boolean).sort((a, b) => (ntDK(a) || '').localeCompare(ntDK(b) || '')); return ds.length ? (ds.length > 1 && ds[ds.length - 1] !== ds[0] ? `De ${ds[0]} a ${ds[ds.length - 1]}` : ds[0]) + ' · Nó Tático' : 'Nó Tático'; }
@@ -3421,13 +3412,13 @@ window.NT_esc = { CLUBS, DATA, shirtSVG, drawShirt, PHOTOS, pface, saveBlob, toa
     const vis = L.filter(n => !qn || mkN(n.titulo + ' ' + (n.tag || '') + ' ' + (n.times || []).join(' ')).includes(qn));
     const row = n => { const k = apKey(n), on = sel.indexOf(k), c = nCapa(n); return `<button class="ap-it${on >= 0 ? ' on' : ''}" data-apk="${esc(k)}"><span class="ap-th">${c ? `<img src="${c}" alt="" loading="lazy">` : `<img class="lg" src="${LOGO}" alt="">`}</span><span class="ap-tx"><small>${esc(n.tag || '')} · ${esc(n.d || '')}</small><b>${esc(n.titulo)}</b></span><span class="ap-ck">${on >= 0 ? on + 1 : '+'}</span></button>`; };
     const chosen = sel.map((k, i) => { const n = apFind(k); return `<div class="ap-ch"><b>${i + 1}</b><span>${esc(n.titulo)}</span><button data-apu="${i}" title="Subir" ${i ? '' : 'disabled'}>↑</button><button data-apd="${i}" title="Descer" ${i < sel.length - 1 ? '' : 'disabled'}>↓</button><button data-apx="${i}" title="Tirar">✕</button></div>`; }).join('');
-    $('sec-apres').innerHTML = `<h3 class="sec-title">Apresen<span>tação</span></h3><p class="sec-sub">Escolha as notícias e o site monta os slides no visual do Nó Tático: capa, um slide por notícia com foto e título, e o encerramento. Dá para apresentar aqui ou baixar o PowerPoint.</p>
+    $('sec-apres').innerHTML = `<h3 class="sec-title">Apresen<span>tação</span></h3><p class="sec-sub">Escolha as notícias e o site monta os slides no visual do Nó Tático: capa com as fotos, um slide por notícia com a foto inteira e o título, e o encerramento. Dá para apresentar aqui ou baixar o PowerPoint.</p>
       <div class="ap-wrap"><div class="ap-col"><div class="ap-h">1. Escolha as notícias <em>${sel.length} de ${L.length}</em></div>
         <label class="nf-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="apQ" type="search" placeholder="Buscar notícia por time ou assunto" value="${esc(AP.q)}" autocomplete="off"></label>
         <div class="ap-list" id="apList">${vis.map(row).join('') || '<p class="ap-empty">Nada encontrado.</p>'}</div></div>
       <div class="ap-col"><div class="ap-h">2. Ordem e capa</div>
         <label class="ap-f"><span>Título da capa</span><input id="apT" maxlength="60" value="${esc(AP.titulo)}"></label>
-        <label class="ap-f"><span>Linha embaixo do título</span><input id="apS" maxlength="70" placeholder="${esc(apSubDef())}" value="${esc(AP.sub)}"></label>
+        <label class="ap-f"><span>Etiqueta da capa</span><input id="apS" maxlength="70" placeholder="${esc(apSubDef())}" value="${esc(AP.sub)}"></label>
         <div class="ap-chs">${chosen || '<p class="ap-empty">Toque nas notícias ao lado. A ordem dos slides é a ordem em que você escolhe.</p>'}</div>
         <div class="ap-btns"><button class="h-btn pri" id="apGo" ${sel.length ? '' : 'disabled'}>Ver os slides</button><button class="h-btn" id="apClr" ${sel.length ? '' : 'disabled'}>Limpar</button></div></div></div>
       <div id="apOut"></div>`;
@@ -3437,7 +3428,7 @@ window.NT_esc = { CLUBS, DATA, shirtSVG, drawShirt, PHOTOS, pface, saveBlob, toa
     const S2 = await apBuild(true); AP.cv = S2.map(s => s.c); AP.img = AP.cv.map(apURL);
     o.innerHTML = `<div class="ap-h">3. Seus slides <em>${S2.length} slides</em></div><div class="ap-btns"><button class="h-btn pri" id="apPlay">▶ Apresentar</button><button class="h-btn pri" id="apPptx">Baixar PowerPoint (.pptx)</button><button class="h-btn" id="apPng">Baixar imagens</button></div>
       <div class="ap-grid">${AP.cv.map((c, i) => `<button class="ap-sl" data-api="${i}"><img src="${AP.img[i] || ''}" alt="Slide ${i + 1}"><span>${i + 1}</span></button>`).join('')}</div>
-      <p class="ap-note" id="apSt" style="color:var(--neon);font-weight:800"></p><p class="ap-note">No PowerPoint o título e o texto de cada slide ficam editáveis. A foto e as cores vêm prontas.</p>`;
+      <p class="ap-note" id="apSt" style="color:var(--neon);font-weight:800"></p><p class="ap-note">No PowerPoint o título de cada slide fica editável. A foto e as cores vêm prontas.</p>`;
   }
   function apPlay(i) {
     AP.i = Math.max(0, Math.min(i, AP.cv.length - 1));
